@@ -422,7 +422,6 @@ body.zen #dayplan, body.zen #dpstop, body.zen #dphud, body.zen #dpctrl { display
   <div class="list" id="dplist"></div>
   <div class="tot">
     <div><div class="k">In the cab</div><div class="v" id="dp-t-cab">&mdash;</div><div class="s" id="dp-t-cab-s"></div></div>
-    <div><div class="k">Own median</div><div class="v" id="dp-t-walk">&mdash;</div><div class="s" id="dp-t-walk-s"></div></div>
     <div><div class="k">All on board</div><div class="v" id="dp-t-all">&mdash;</div><div class="s" id="dp-t-all-s"></div></div>
   </div>
   <div class="btns">
@@ -2517,10 +2516,8 @@ function totalsForBand() {
 function renderList() {
   const T = totalsForBand();
   $('dp-t-cab').textContent = fmtMin(T.cab) + ' min';
-  $('dp-t-walk').textContent = T.own + ' of 7';
   $('dp-t-all').textContent = clock(band().clock + T.cab);
   $('dp-t-cab-s').textContent = '7 legs, leaving ' + clock(band().clock);
-  $('dp-t-walk-s').textContent = 'legs on their own band median';
   $('dp-t-all-s').textContent = 'last member on board';
   const sch = schedule();
   STOPS.forEach((s, i) => {
