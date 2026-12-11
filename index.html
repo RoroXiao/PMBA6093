@@ -136,7 +136,9 @@ body.plan #dayplan { display: block; }
 #dayplan h2 { margin: 3px 0 2px; font-size: 17px; font-weight: 800; line-height: 1.2; }
 #dayplan .lead { margin: 0 0 4px; font-size: 11px; line-height: 1.35; color: var(--muted); }
 /* one row per stop: member and place on the left, the taxi ride down to the next stop on the right */
-#dayplan .row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; height: 38px; padding: 0 6px; margin: 0 -6px; border-radius: 8px; cursor: pointer; }
+/* The row is as tall as its two lines and no shorter than 38 px. (It held a fixed 38 px while the mark-up carried
+   a blank line between the two, so the place line printed over the next row's name.) */
+#dayplan .row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 38px; padding: 3px 6px; margin: 0 -6px; border-radius: 8px; cursor: pointer; box-sizing: border-box; }
 #dayplan .row:hover { background: rgba(128,128,128,.12); }
 #dayplan .row.on { background: rgba(128,128,128,.14); }
 #dayplan .row + .row { border-top: 1px dashed var(--line); border-radius: 0; }
@@ -162,22 +164,28 @@ body.plan #dayplan { display: block; }
 
 /* ---- right column: while the plan is open the map's control panel folds into a small button and
    the stop card takes the top-right slot (it is 540-630 px tall, too tall for the space under the panel) ---- */
-body.plan #ctrl { display: none; }
+/* the map's own control panel stays up while the plan is open; body.nocctrl folds it away into the small button */
+body.plan #ctrl { display: block; }
+body.plan.nocctrl #ctrl { display: none; }
 #dpctrl { top: 16px; right: 16px; display: none; }
-body.plan #dpctrl { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+body.plan #dpctrl { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font-family: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
 body.plan #dpctrl:hover { background: rgba(128,128,128,.12); }
 #dpctrl::before { content: ''; width: 10px; height: 10px; border: 1.5px solid currentColor; border-radius: 50%; }
 #dpctrl::after { content: '\25BE'; font-size: 10px; opacity: .7; }
-/* the control panel, once unfolded, sits over the folded state; the card moves down below it */
-body.plan.ctrl-open #ctrl { display: block; }
-body.plan.ctrl-open #dpctrl::after { content: '\25B4'; }
+/* the small button sits over the panel's top-right corner; folded, its arrow points up */
+body.plan #dpctrl { z-index: 4; }
+body.plan.nocctrl #dpctrl::after { content: '\25B4'; }
 /* the map's own title panel keeps only its heading while the plan is open: the list needs the room */
 body.plan #title .legend, body.plan #title .keys, body.plan #title .hint { display: none; }
 body.plan #title { width: 300px; }
 /* the map's "click for details" card shares the corner with the stop card: the stop card wins while it is shown */
 body.plan #info { display: none !important; }
 
-#dpstop { right: 16px; top: calc(var(--ctrlb) + 12px); width: 372px; padding: 13px 15px 12px; display: none; max-height: calc(100vh - var(--ctrlb) - var(--fh, 44px) - 28px); overflow: auto; }
+/* The stop card stands in the bottom-right corner, under the control panel, so the middle of the map stays clear
+   (beside the panel it covered Times Square to Grand Central at 1280 wide). It is anchored to the bottom: its height
+   is the room between the panel's bottom edge (--ctrlb) and the credits bar, and it scrolls inside if the photo,
+   at its 96 px floor, still leaves too little. */
+#dpstop { right: 16px; bottom: calc(var(--fh, 44px) + 12px); width: 372px; padding: 13px 15px 12px; display: none; max-height: calc(100vh - var(--ctrlb) - var(--fh, 44px) - 24px); overflow: auto; }
 #dpstop .x { position: absolute; top: 6px; right: 10px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--muted); cursor: pointer; }
 #dpstop .top { display: flex; align-items: center; gap: 10px; }
 #dpstop .av { flex: none; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #fff; background: var(--accent); box-shadow: 0 0 0 3px var(--halo), 0 0 0 4px var(--accent); }
@@ -250,7 +258,7 @@ body.zen #dayplan, body.zen #dpstop, body.zen #dphud, body.zen #dpctrl { display
    card's slot: the card is hidden once the trip is over, and in the 541 px left slot the summary overflowed by 74 px
    at 1280x720 (its buttons under the credits bar). The slot is 372 px wide, so the note also sets in fewer lines. */
 @media (min-width: 861px) and (max-height: 800px) {
-  #dpsum { left: auto; right: 16px; top: calc(var(--ctrlb) + 12px); bottom: auto; width: 372px; max-height: calc(100vh - var(--ctrlb) - var(--fh, 44px) - 28px); }
+  #dpsum { left: auto; right: 16px; top: auto; bottom: calc(var(--fh, 44px) + 12px); width: 372px; max-height: calc(100vh - var(--ctrlb) - var(--fh, 44px) - 24px); }
   #dpsum .big .s { display: none; }
   #dpsum .bars { gap: 3px; }
   #dpsum .note { line-height: 1.4; }
@@ -260,7 +268,7 @@ body.zen #dayplan, body.zen #dpstop, body.zen #dphud, body.zen #dpctrl { display
   #dpsum .sub { line-height: 1.35; margin-bottom: 6px; }
   #dayplan { padding-top: 10px; padding-bottom: 10px; }
   #dayplan .lead { display: none; }
-  #dayplan .row { height: 33px; }
+  #dayplan .row { min-height: 33px; padding-top: 1px; padding-bottom: 1px; }
   #dayplan .tot .v { font-size: 15px; }
   #dayplan .tot .s { display: none; }
   #dayplan .src { display: none; }
@@ -300,6 +308,21 @@ body.zen #dayplan, body.zen #dpstop, body.zen #dphud, body.zen #dpctrl { display
   #dpstop.paired .line { -webkit-line-clamp: 3; }
   #dayplan .btn { padding: 8px 4px; }
 }
+/* ---- legend for the film-permit cylinders, inside the map's control panel under its layer checkbox.
+   It is one line until opened: the panel is 238 px wide and about 470 px tall, and the stop card needs the room
+   under it (with the legend always open the panel was 737 px tall and the card was left 52 px at 1440x900). ---- */
+#filmLegend { margin: 4px 0 2px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: rgba(128,128,128,.06); font-size: 10px; line-height: 1.35; color: var(--muted); }
+#filmLegend > button { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; padding: 6px 9px; border: 0; background: none; font-family: inherit; font-size: 10.5px; font-weight: 700; color: var(--ink); text-align: left; cursor: pointer; border-radius: 10px; }
+#filmLegend > button:hover { background: rgba(128,128,128,.1); }
+#filmLegend > button b { flex: none; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; opacity: .7; }
+#filmLegend.open > button b { border-top: 0; border-bottom: 5px solid currentColor; }
+#filmLegendBody { display: none; padding: 2px 9px 9px; }
+#filmLegend.open #filmLegendBody { display: block; }
+#filmLegend p { margin: 0; }
+#filmLegend .r { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 6px 0 1px; }
+#filmLegend .r i { display: block; height: 9px; border-radius: 2px; }
+#filmLegend .n { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; font-size: 9px; font-variant-numeric: tabular-nums; text-align: center; }
+#filmLegend .e { display: flex; justify-content: space-between; font-size: 9px; margin-top: 1px !important; }
 </style>
 </head>
 <body>
@@ -337,6 +360,18 @@ body.zen #dayplan, body.zen #dpstop, body.zen #dphud, body.zen #dpctrl { display
   <div class="sec">Map</div>
   <label class="row" for="ly-b"><input type="checkbox" id="ly-b" data-layer="mass" checked><span>Show buildings</span></label>
   <label class="row" for="ly-f"><input type="checkbox" id="ly-f" data-layer="film" checked><span>Film locations (300 m)</span></label>
+<!-- film-permit legend (appended) -->
+<div id="filmLegend">
+  <button id="filmLegendBtn" type="button" aria-expanded="false" aria-controls="filmLegendBody">What the purple cylinders mean<b></b></button>
+  <div id="filmLegendBody">
+    <p>Each cylinder is one landmark. Its count is the distinct scripted works filmed within 300 m of it, from NYC film permits 2011&ndash;2015 (103 landmarks, 1,364 works).</p>
+    <div class="r"><i style="background:#c9b6e4"></i><i style="background:#b08fd6"></i><i style="background:#9566c9"></i><i style="background:#7a3fb8"></i><i style="background:#b3248f"></i></div>
+    <div class="n"><span>1&ndash;9</span><span>10&ndash;33</span><span>34&ndash;69</span><span>70&ndash;117</span><span>118&ndash;177</span></div>
+    <p class="e"><span>Fewer works</span><span>More works</span></p>
+    <p>Colour: five tiers by that count (the darkest, 118 and more: Central Park, Times Square, Williamsburg Bridge). Height and width grow with the count too: 20&ndash;150 m tall. The 15 most-filmed places are labelled. The pale ring is the 300 m counted around a landmark.</p>
+  </div>
+</div>
+
   <!-- building colour / height filter controls removed for the taxi game: #bldMode, #minH, #minHLabel, #ramp are kept hidden so the map script's references stay valid -->
   <select id="bldMode" style="display:none"><option value="natural">Natural tones</option></select>
   <span id="minHLabel" style="display:none">0 m</span>
@@ -359,7 +394,7 @@ body.zen #dayplan, body.zen #dpstop, body.zen #dphud, body.zen #dpctrl { display
   <div class="src">
     <p><b>Data sources:</b> <a href="https://opendata.cityofnewyork.us/" target="_blank" rel="noopener">NYC Open Data</a> &mdash; <a href="https://data.cityofnewyork.us/d/5zhs-2jue" target="_blank" rel="noopener">Building Footprints</a> (1,082,928 records) and <a href="https://github.com/dwillis/nyc-maps" target="_blank" rel="noopener" title="NYC Dept. of City Planning borough boundaries, GeoJSON via github.com/dwillis/nyc-maps">Borough Boundaries</a>; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (landmarks, bridges, parks, airports; ODbL). Built with <a href="https://threejs.org" target="_blank" rel="noopener">Three.js</a>.</p>
     <p><b>AI tools:</b> ZCode with GLM-5.4 (Zhipu AI / Z.ai) &mdash; code, data processing and landmark descriptions, cross-checked against NYC Open Data. <span class="disc">For HKU PMBA6093 group project use only.</span></p>
-    <p id="dp-credit"><b>Taxi plan:</b> medians of real trips, <a href="https://www.kaggle.com/c/nyc-taxi-trip-duration" target="_blank" rel="noopener">NYC Taxi Trip Duration</a> 2016; photos: Wikimedia Commons, credited on each card. <span class="disc">Only the 1961 <i>Tiffany&rsquo;s</i> poster is public domain.</span></p>
+    <p id="dp-credit"><b>Taxi plan:</b> medians of real trips, <a href="https://www.kaggle.com/c/nyc-taxi-trip-duration" target="_blank" rel="noopener">NYC Taxi Trip Duration</a> 2016; photos: Wikimedia Commons, credited on each card.</p>
   </div>
   <div id="hud">
     <div id="scale"><div id="bar"></div><div id="scaletext">10 km</div></div>
@@ -2313,7 +2348,6 @@ const STOPS = DATA.stops, LEGS = DATA.legs, N = STOPS.length;
 const FACE = ['#D1495B', '#0E9F6E', '#2E6FD9', '#B7791F', '#6B46C1', '#0E7C86', '#C8403A', '#2E6FD9'];
 const COL = { cab: 0xF2C230, done: 0x0E9F6E, next: 0xD1495B, wait: 0x1D3557 };
 const OVER = { depthTest: false, depthWrite: false, transparent: true };   // drawn over the city, never hidden by a tower
-const ease = u => (u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
 const POS = STOPS.map(s => ll(s.lon, s.lat));
 const IDX = {}; STOPS.forEach((s, i) => { IDX[s.id] = i; });
 
@@ -2323,7 +2357,7 @@ const G = new THREE.Group(); G.name = 'dayPlan'; G.visible = false; scene.add(G)
    120 px and the eight stops span 450 of them, so a cab 0.64 km long is 19 px and a stop number is unreadable.
    pxK() is the scene length one pixel covers at a point: the visible height at that depth over the viewport
    height. The cab, badges and trailing members are re-scaled from it every frame, so they read the same at any zoom. */
-const PX = { badge: 26, ring: 30, cab: 60, rider: 14, tube: 4, stem: 1.5 };   // target sizes in px
+const PX = { badge: 26, ring: 30, cab: 60, rider: 14, leg: 3, stem: 1.5 };   // target sizes in px
 const PULSE = 1.2;                                        // the next stop's badge is this much larger
 const HUD_GAP = 10;                                         // px between the cab's box and the on-board pill
 const _pk = new THREE.Vector3();
@@ -2366,39 +2400,44 @@ function setMark(i, state) {
   m.sp.material.map.dispose(); m.sp.material.map = badge(STOPS[i].n, ...BADGE[state]); m.sp.material.needsUpdate = true;
 }
 
-/* the route: every leg is a low arc over the street grid, the cab rides along it */
+/* the route: each leg is a straight dashed line on the ground from one stop to the next, drawn as flat ribbons.
+   (A THREE.Line is always one pixel wide however far the map is zoomed, and at the whole-route view the legs are
+   13 to 108 px long: a hairline in translucent yellow over pale roofs, which is what this was at first. It was a
+   tube lifted over the street grid before that, which the cab flew along: seen from a low angle the cab crossed
+   towers and hung over roofs. The cab now waits at a stop and then stands at the next one; nothing travels
+   between the two.) Each dash is one ribbon, 0.09 scene units long with a 0.05 gap after it, lying at ground level;
+   the ribbons of a leg are PX.leg px wide on screen, set from pxK() in sizeTubes() as the cab and badges are. */
 const routeGroup = new THREE.Group(); G.add(routeGroup);
+const LEG_DASH = { long: 0.09, short: 0.05 };          // dash and gap in scene units (1 unit is about 1 km)
+const LEG_Y = LAND_H + 0.012;                            // just above the land slab, with the stops' ground discs
+const LEG_STEP = LEG_DASH.long + LEG_DASH.short;
+const ribbonGeo = new THREE.PlaneGeometry(1, 1);         // unit square; each dash scales it and lays it flat
 const ROUTE = LEGS.map(l => {
   const a = POS[IDX[l.a]], b = POS[IDX[l.b]];
-  const d = Math.hypot(b[0] - a[0], b[1] - a[1]), lift = Math.max(0.14, Math.min(0.75, 0.06 + d * 0.14)), pts = [];
-  for (let k = 0; k <= 48; k++) {
-    const u = k / 48;
-    pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * u, LAND_H + 0.02 + Math.sin(u * Math.PI) * lift, a[1] + (b[1] - a[1]) * u));
+  const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+  /* the leg runs along the group's x axis: plane x is the dash's length, plane y its width once the plane is laid flat */
+  const g = new THREE.Group(); g.position.set(a[0], LEG_Y, a[1]); g.rotation.y = -Math.atan2(dz, dx); routeGroup.add(g);
+  const mat = flat(COL.cab, 0.95);                       // one material per leg: its colour tells done from not yet
+  const dashes = [];
+  for (let t = 0; t + LEG_DASH.long / 2 <= len + 1e-9; t += LEG_STEP) {   // a last dash only if at least half of it fits
+    const m = new THREE.Mesh(ribbonGeo, mat); m.rotation.x = -Math.PI / 2; m.renderOrder = 27; g.add(m); dashes.push(m);
   }
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 1, 6, false), flat(COL.cab, 0.55));
-  mesh.renderOrder = 27; routeGroup.add(mesh);
-  const mid = curve.getPoint(0.5), len = curve.getLength();
-  return { curve, mesh, a, b, mid, len, done: false };
+  const cut = Math.min(1, (len - (dashes.length - 1) * LEG_STEP) / LEG_DASH.long);   // share of the last dash that lies before the stop
+  return { g, mat, dashes, cut, len, a, b, done: false };
 });
-/* A tube cannot be made wider by scaling its mesh (its vertices are built around the world origin, so scaling the
-   mesh would move the whole leg): each one is rebuilt with the radius PX.tube px has at the leg's midpoint. This
-   runs only where the camera is at rest, never per frame. So the tubes are right at the fitted view and after
-   "Whole route"; while the viewer zooms the map by hand they scale with the city, like its bridges and columns. */
 function sizeTubes() {
+  /* ribbons are PX.leg px wide whatever the zoom: the scene length of a pixel is read at the leg's middle */
+  if (!G.visible) return;
   ROUTE.forEach(r => {
-    const rad = PX.tube * pxK(r.mid.x, r.mid.y, r.mid.z) / 2;
-    if (Math.abs(rad - (r.rad || 0)) < 0.0004) return;           // under half a pixel different: leave it
-    r.rad = rad;
-    r.mesh.geometry.dispose(); r.mesh.geometry = new THREE.TubeGeometry(r.curve, 72, rad, 6, false);
+    const w = pxK((r.a[0] + r.b[0]) / 2, LEG_Y, (r.a[1] + r.b[1]) / 2) * PX.leg, last = r.dashes.length - 1;
+    r.dashes.forEach((m, i) => { const f = i === last ? r.cut : 1; m.scale.set(LEG_DASH.long * f, w, 1); m.position.set(i * LEG_STEP + LEG_DASH.long * f / 2, 0, 0); });
   });
 }
 function setLegDone(k, done) {
   const r = ROUTE[k]; if (!r || r.done === done) return;
   r.done = done;
-  r.mesh.material.color.set(done ? COL.done : COL.cab); r.mesh.material.opacity = done ? 0.95 : 0.55;
+  r.mat.color.set(done ? COL.done : COL.cab);
 }
-
 /* the cab */
 const cab = new THREE.Group(); G.add(cab);
 {
@@ -2431,7 +2470,7 @@ const riders = STOPS.map((s, i) => {
 const card = $('dpstop'), hud = $('dphud'), sum = $('dpsum');
 const rows = STOPS.map((s, i) => {
   const r = document.createElement('div'); r.className = 'row' + (i === N - 1 ? ' last' : ''); r.dataset.i = i;
-  r.innerHTML = '<span class="num">' + s.n + '</span><span><span class="who">' + s.member + '</span><br><span class="where">' + stopName(s) + '</span></span><span class="ride"></span>';
+  r.innerHTML = '<span class="num">' + s.n + '</span><span><span class="who">' + s.member + '</span><span class="where">' + stopName(s) + '</span></span><span class="ride"></span>';
   r.title = s.member + ' \u00b7 ' + s.site;
   r.addEventListener('click', () => jumpTo(i));
   $('dplist').appendChild(r); return r;
@@ -2446,13 +2485,12 @@ function stopName(s) { return s.site.split(',')[0].replace(' and Fountain', '').
 
 /* ---------- state ---------- */
 const S = { i: -1,                 // stop index the cab is standing at; -1 = not started
-            phase: 'idle',         // idle | riding | dwelling | paused | done
+            phase: 'idle',         // idle | dwelling | paused | done
             band: 1,               // index into DATA.bands
-            t0: 0, rideK: 0, rideDur: 0, dwellLeft: 0, dwellTotal: 0, dwellAt: 0,
+            dwellLeft: 0, dwellTotal: 0, dwellAt: 0,
             onBoard: 0, hidden: false, wasZen: false };
 
 const DWELL = 5200;                // ms the cab waits at each stop while the card is read
-const RIDE_MIN = 2100, RIDE_MAX = 4200;   // ms on screen per cab leg, scaled by the leg's real minutes
 
 function band() { return DATA.bands[S.band]; }
 function legMinutes(l) {                       // minutes for the leg, given the departure band
@@ -2503,7 +2541,7 @@ function renderList() {
   $('dp-go').textContent = S.phase === 'idle' ? 'Start the trip' : 'Restart';
   $('dp-go').classList.toggle('primary', S.phase === 'idle');
   /* enabled while paused too: this is the only Resume button */
-  $('dp-pause').disabled = !(S.phase === 'riding' || S.phase === 'dwelling' || S.phase === 'paused');
+  $('dp-pause').disabled = !(S.phase === 'dwelling' || S.phase === 'paused');
   $('dp-pause').textContent = S.phase === 'paused' ? 'Resume' : 'Pause';
   $('dp-pause').classList.toggle('primary', S.phase === 'paused');
   $('dp-reset').disabled = S.phase === 'idle';
@@ -2545,7 +2583,7 @@ function renderCard(i) {
       '<div><div class="k">On board</div><div class="v">1 / 8</div><div class="s">' + esc(s.member) + '</div></div>';
   $('dps-works').innerHTML = s.works + ' distinct scripted works were filmed within 300 m of this stop (NYC film permits, 2011\u20132015).';
   card.style.display = 'block';
-  if (ctrlOpen()) setCtrlOpen(false); else { if (!CARD_CHROME[i]) measureCard(i); measureChrome(); }
+  if (!CARD_CHROME[i]) measureCard(i); measureChrome();
 }
 
 /* the summary after the last stop */
@@ -2600,18 +2638,31 @@ function freeBand() {
      about 60 px to either side of the cab. Without it the first and the last stop sit right under the stop card. */
   /* the stop card is 372 px wide (322 px on a narrow screen) and sits 16 px from the right edge. It opens at every stop, so
      its slot is kept clear all the time, not only while it is visible: otherwise the first stop lands under it. */
-  const cardRight = innerWidth > 1180 ? 16 + 372 : innerWidth > 860 ? 16 + 322 : 0;
+  /* the card stands in the bottom-right corner, 372 px wide: the band ends above it (see CARD_H) */
+  const cardRight = innerWidth <= 860 ? 0 : 16 + 372;
   const PAD = 78, EDGE = 12;
   const L = Math.max(t ? t[2] : 0, p ? p[2] : 0) + EDGE + PAD;
-  const R = (innerWidth > 860 ? Math.min(c ? c[0] : innerWidth, innerWidth - cardRight) : innerWidth) - EDGE - PAD;
+  const R = (innerWidth > 860 ? innerWidth - cardRight : innerWidth) - EDGE - PAD;
   /* The stop card sits in the right column, clear of the band (its slot is already kept out of R), so its bottom
      edge must not push T down: with a card open that left a 270 px strip and the camera zoomed out to dist 229.
      Only a card that reaches across the band's width, as on a phone where it spans the screen, lowers the top. */
   const cardAcross = !!k && k[0] < Math.max(L, 16) && k[2] > R;
-  const T = Math.max(t ? t[3] : 0, cardAcross ? k[3] : 0, c && !ctrlOpen() ? 0 : c ? c[3] : 0) + EDGE + 34;
-  const B = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fh')) || 44) - EDGE - 34;
-  /* a band at least 120 px tall: never a strip the solver has to zoom out of the city to fill */
-  return { L: Math.max(L, 16), R: Math.max(R, innerWidth * 0.5), T: Math.min(T, B - 120), B };
+  const T = Math.max(t ? t[3] : 0, cardAcross ? k[3] : 0, c && ctrlOpen() ? 0 : c ? c[3] : 0) + EDGE + 34;
+  /* the card's top edge once it is shown: the panel's bottom edge + 12, less the height CSS gives the card.
+     Below 120 px of band the stops would not fit at any zoom, so the band is allowed to run under the card there
+     rather than push the city off the page: on a short screen the card covers the lower right of the map. */
+  /* the card's top edge, from the #dpstop rule: bottom = fh + 12, max-height = 100vh - ctrlb - fh - 24, so a
+     full card starts at ctrlb + 12 = the panel's bottom edge + 12 (the folded button's, when folded).
+     Below 120 px of band the stops would not fit at any zoom, so the band is allowed to run under the
+     card there instead of pushing the city off the page: on a short screen the card covers the lower
+     right of the map. */
+  const foot = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fh')) || 44;
+  const cardTop = (c ? c[3] : 28) + 12 + 12, above = cardTop - 12;
+  const B = innerHeight - foot - EDGE - 34;
+  /* a band at least 120 px tall: never a strip the solver has to zoom out of the city to fill. The band's bottom
+     rises above the card only while at least 120 px are left above it; on a short screen the card covers the
+     lower right of the map instead. */
+  return { L: Math.max(L, 16), R: Math.max(R, innerWidth * 0.5), T: Math.min(T, B - 120), B: above - T >= 120 ? above : B };
 }
 /* The map's title panel sits above the list, its control panel above the stop card. Their heights change with the
    viewport and the theme button text, so the edges are measured and handed to CSS as variables. */
@@ -2627,6 +2678,7 @@ function measureChrome() {
   const top = bottomOf(ctrlOpen() ? 'ctrl' : 'dpctrl') + 12;
   rs.setProperty('--titleb', (bottomOf('title') + 12) + 'px');
   rs.setProperty('--ctrlb', top + 'px');
+  rs.setProperty('--cardw', ctrlOpen() ? Math.round($('ctrl').getBoundingClientRect().width) + 'px' : '0px');   // the card stands this far further left
   /* the photo takes whatever height the card has to spare, between 96 and 240 px, so the card itself never scrolls.
      The card's box is set by CSS from the variables above (and by the list's share of the screen on a phone), so the
      free height is read back from the card's own computed max-height instead of being re-derived here. */
@@ -2683,21 +2735,12 @@ function fitRoute() {
 }
 
 /* ---------- animation ---------- */
+/* The trip is stops and hops: at each stop the cab waits DWELL ms while the card is read, then it stands at the
+   next stop. There is no riding phase and nothing to animate between two stops, so the cab is never drawn between
+   them, over a roof or through a tower. pause() and resume() only act on a stop. */
 let lastNow = 0;
-function legDur(l) {                               // long legs take longer on screen; short hops stay legible
-  return Math.round(RIDE_MIN + (RIDE_MAX - RIDE_MIN) * Math.min(1, l.cabMin / 18));
-}
-function setCabOnCurve(r, e) {
-  const p = r.curve.getPoint(e), q = r.curve.getPoint(Math.min(1, e + 0.01));
-  cab.position.copy(p); cab.lookAt(q);
-}
-function startRide() {
-  const k = S.i;                                   // leg k goes from stop k to stop k+1
-  const r = ROUTE[k]; S.phase = 'riding'; S.rideK = k; S.rideDur = legDur(LEGS[k]); S.t0 = performance.now();
-  setMark(k + 1, 'next'); renderList();
-}
-function arrive() {
-  const k = S.rideK; S.i = k + 1; S.phase = 'dwelling';
+function arrive(k) {
+  S.i = k + 1; S.phase = 'dwelling';
   setLegDone(k, true); setMark(S.i, 'done'); S.onBoard = S.i + 1;
   const p = POS[S.i]; cab.position.set(p[0], LAND_H + 0.02, p[1]);
   riders[S.i].visible = true;
@@ -2713,23 +2756,18 @@ function tick(now) {
     if (G.visible && S.phase === 'paused' && cab.visible) placeHud();
     return;
   }
-  if (S.phase === 'riding') {
-    const r = ROUTE[S.rideK], u = Math.min(1, (now - S.t0) / S.rideDur), e = ease(u);
-    setCabOnCurve(r, e);
-    scaleProps(); placeHud(); MAP.markDirty();
-    if (u >= 1) arrive();
-  } else if (S.phase === 'dwelling') {
+  if (S.phase === 'dwelling') {
     /* wall-clock: however slow the frames are, the stop lasts DWELL ms in real time */
     S.dwellLeft = S.dwellTotal - Math.max(0, now - S.dwellAt);
     marks[S.i].pulse = 1 + 0.1 * Math.sin(now / 110);
     scaleProps(); placeHud(); MAP.markDirty();
-    if (S.dwellLeft <= 0) { marks[S.i].pulse = 1; nextLeg(); }
+    if (S.dwellLeft <= 0) { marks[S.i].pulse = 1; hop(); }
   }
 }
-function nextLeg() {
+function hop() {                                      // the stop is over: on to the next stop
   if (S.i >= N - 1) { finish(); return; }
   card.style.display = 'none'; hud.style.opacity = '1';
-  startRide();
+  arrive(S.i); setMark(S.i + 1, 'next'); renderList();
 }
 function finish() {
   S.phase = 'done'; document.body.classList.add('done');
@@ -2860,8 +2898,8 @@ function project(p) {
 }
 /* the cab is standing at a stop: waiting there, jumped to it, or the trip is over with the cab on the last one */
 function atStop() { return S.phase === 'dwelling' || S.phase === 'done' || (S.phase === 'paused' && S._prev === 'dwelling'); }
-/* Where the pill sits. While the cab rides it floats above it. While the cab waits at a stop the stop's number
-   is lifted above the cab (see scaleProps), so the pill moves to the side instead: beside the cab, its edge a
+/* Where the pill sits. While the cab stands at a stop the stop's number
+   is lifted above the cab (see scaleProps), so the pill stands at the side: beside the cab, its edge a
    fixed gap clear of everything that belongs to the cab (body, wheels, sign, the members on the roof). Above the
    cab it would print over that stop's number, and at Bryant Park and the Public Library, 13 px apart, over the
    neighbour's as well. The side is chosen away from the stop card, which opens in the top-right corner: a stop on
@@ -2902,20 +2940,20 @@ function placeHud() {
   const p = side ? null : project([cab.position.x, cab.position.y + 0.62 * k, cab.position.z]);
   if (p && p[2] > 1) { hud.style.opacity = '0'; return; }
   hud.style.opacity = '1';
-  if (side) renderHud(hudRect(box, side, w, h)[0], (box[1] + box[3]) / 2, side < 0 ? '-100%, -50%' : '0%, -50%');
+  if (side) renderHud(hudRect(box, side, w, h)[0], (box[1] + box[3]) / 2, '0%, -50%');
   else renderHud(p[0], p[1], '-50%, -100%');
 }
 function placeHudSafe() { if (G.visible && hud.style.display !== 'none' && S.phase !== 'idle' && S.phase !== 'done') placeHud(); }
 
 /* ---------- commands ---------- */
 function reset() {
-  S.i = -1; S.phase = 'idle'; S.onBoard = 0; S.rideK = 0; S.dwellLeft = 0;
+  S.i = -1; S.phase = 'idle'; S.onBoard = 0; S.dwellLeft = 0;
   document.body.classList.remove('done');
   ROUTE.forEach((r, k) => setLegDone(k, false));
   marks.forEach((m, i) => setMark(i, 'idle'));
   riders.forEach(r => { r.visible = false; });
   cab.visible = false; card.style.display = 'none'; sum.style.display = 'none'; hud.style.display = 'none';
-  document.body.classList.add('plan'); document.body.classList.remove('ctrl-open');
+  document.body.classList.add('plan');
   G.visible = true; renderList();
   fitRoute(); solveLift();
   scaleProps(); sizeTubes(); MAP.markDirty();
@@ -2932,20 +2970,18 @@ function start() {
   else { reset(); start(); }
 }
 function pause() {
-  if (S.phase === 'riding') { S._prev = 'riding'; S._u = Math.min(1, (performance.now() - S.t0) / S.rideDur); }
-  else if (S.phase === 'dwelling') { S._prev = 'dwelling'; S._dwell = S.dwellTotal - Math.max(0, performance.now() - S.dwellAt); }
+  if (S.phase === 'dwelling') { S._prev = 'dwelling'; S._dwell = S.dwellTotal - Math.max(0, performance.now() - S.dwellAt); }
   else return;
   S.phase = 'paused'; renderList(); MAP.markDirty();
 }
 function resume() {
   if (S.phase !== 'paused') return;
-  if (S._prev === 'riding') { S.phase = 'riding'; S.t0 = performance.now() - S._u * S.rideDur; }
-  else { S.phase = 'dwelling'; S.dwellTotal = Math.max(16, S._dwell); S.dwellLeft = S.dwellTotal; S.dwellAt = performance.now(); }
+  { S.phase = 'dwelling'; S.dwellTotal = Math.max(16, S._dwell); S.dwellLeft = S.dwellTotal; S.dwellAt = performance.now(); }
   renderList();
 }
 function jumpTo(i) {
   /* click a stop: show its card; the cab teleports there and the earlier stops count as done */
-  if (S.phase === 'riding' || S.phase === 'dwelling') pause();
+  if (S.phase === 'dwelling') pause();
   if (i === S.i && card.style.display === 'block') return;
   const wasIdle = S.phase === 'idle';
   if (wasIdle) { reset(); }
@@ -2966,17 +3002,21 @@ function cycleBand() {
 }
 
 /* ---------- wiring ---------- */
-/* the map's control panel folds away while the plan is open; a small button brings it back */
+/* the map's control panel stays up while the plan is open; the small button, or a click elsewhere, folds it away */
 const ctrlBtn = $('dpctrl');
-function ctrlOpen() { return document.body.classList.contains('ctrl-open'); }
+function ctrlOpen() { return !document.body.classList.contains('nocctrl'); }
 function setCtrlOpen(on) {
-  document.body.classList.toggle('ctrl-open', !!on); ctrlBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+  document.body.classList.toggle('nocctrl', !on); ctrlBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
   if (on) { card.style.display = 'none'; }
   measureChrome(); if (G.visible) { if (S.phase === 'idle') fitRoute(); solveLift(); scaleProps(); sizeTubes(); placeHudSafe(); }
   MAP.markDirty();
 }
+ctrlBtn.setAttribute('aria-expanded', 'true');
+/* the legend in the control panel: one line until opened. The panel's bottom edge moves, so the card is re-measured. */
+const legBtn = $('filmLegendBtn');
+legBtn.addEventListener('click', () => { const open = $('filmLegend').classList.toggle('open'); legBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); measureChrome(); if (card.style.display === 'block' && S.i >= 0) { CARD_CHROME.length = 0; renderCard(S.i); } placeHudSafe(); MAP.markDirty(); });
 ctrlBtn.addEventListener('click', e => { e.stopPropagation(); setCtrlOpen(!ctrlOpen()); });
-document.addEventListener('pointerdown', e => { if (ctrlOpen() && !e.target.closest('#ctrl') && !e.target.closest('#dpctrl')) setCtrlOpen(false); });
+document.addEventListener('pointerdown', e => { if (ctrlOpen() && !e.target.closest('#ctrl') && !e.target.closest('#dpctrl')) setCtrlOpen(false); });   // a click anywhere else folds it
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && ctrlOpen()) setCtrlOpen(false); }, true);
 
 $('dp-go').addEventListener('click', start);
@@ -2984,7 +3024,7 @@ $('dp-pause').addEventListener('click', () => S.phase === 'paused' ? resume() : 
 $('dp-reset').addEventListener('click', reset);
 $('dp-band').addEventListener('click', cycleBand);
 $('dp-view').addEventListener('click', () => { fitRoute(); solveLift(); scaleProps(); sizeTubes(); });
-$('dp-hide').addEventListener('click', () => { document.body.classList.remove('plan'); document.body.classList.remove('done'); document.body.classList.remove('ctrl-open'); S.hidden = true; G.visible = false; card.style.display = 'none'; sum.style.display = 'none'; hud.style.display = 'none'; cab.visible = false; MAP.markDirty(); });
+$('dp-hide').addEventListener('click', () => { document.body.classList.remove('plan'); document.body.classList.remove('done'); S.hidden = true; G.visible = false; card.style.display = 'none'; sum.style.display = 'none'; hud.style.display = 'none'; cab.visible = false; MAP.markDirty(); });
 $('dp-again').addEventListener('click', () => { reset(); start(); });
 $('dp-keep').addEventListener('click', () => { document.body.classList.remove('done'); sum.style.display = 'none'; renderCard(N - 1); });
 card.querySelector('.x').addEventListener('click', () => { card.style.display = 'none'; });
